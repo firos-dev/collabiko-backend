@@ -1,0 +1,1 @@
+{"version":3,"file":"InfluencerNiche.d.ts","sourceRoot":"","sources":["../../src/entities/InfluencerNiche.ts"],"names":[],"mappings":"AAQA,OAAO,EAAE,UAAU,EAAE,MAAM,cAAc,CAAC;AAE1C,qBAEa,eAAe;IAE1B,EAAE,EAAE,MAAM,CAAC;IAGX,YAAY,EAAE,MAAM,CAAC;IAGrB,KAAK,EAAE,MAAM,CAAC;IAId,UAAU,EAAE,UAAU,CAAC;CACxB"}

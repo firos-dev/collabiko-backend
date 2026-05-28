@@ -1,0 +1,1 @@
+{"version":3,"file":"CampaignNiche.d.ts","sourceRoot":"","sources":["../../src/entities/CampaignNiche.ts"],"names":[],"mappings":"AAQA,OAAO,EAAE,QAAQ,EAAE,MAAM,YAAY,CAAC;AAEtC,qBAEa,aAAa;IAExB,EAAE,EAAE,MAAM,CAAC;IAGX,UAAU,EAAE,MAAM,CAAC;IAGnB,KAAK,EAAE,MAAM,CAAC;IAId,QAAQ,EAAE,QAAQ,CAAC;CACpB"}

@@ -1,0 +1,44 @@
+import { CampaignStatus } from '../types/enums';
+import { Brand } from './Brand';
+import { CampaignPlatform } from './CampaignPlatform';
+import { CampaignContentType } from './CampaignContentType';
+import { CampaignDeliverable } from './CampaignDeliverable';
+import { CampaignNiche } from './CampaignNiche';
+import { Application } from './Application';
+import { Message } from './Message';
+import { SavedCampaign } from './SavedCampaign';
+export declare class Campaign {
+    id: string;
+    brandId: string;
+    title: string;
+    description: string;
+    category: string;
+    niche: string | null;
+    budget: string | null;
+    budgetMin: string | null;
+    budgetMax: string | null;
+    duration: string | null;
+    startDate: Date | null;
+    endDate: Date | null;
+    deadline: Date | null;
+    location: string | null;
+    targetAudience: string | null;
+    requirements: string | null;
+    minFollowers: string | null;
+    maxFollowers: string | null;
+    engagementRequirement: string | null;
+    status: CampaignStatus;
+    applicantsCount: number;
+    deletedAt: Date | null;
+    createdAt: Date;
+    updatedAt: Date;
+    brand: Brand;
+    platforms: CampaignPlatform[];
+    contentTypes: CampaignContentType[];
+    deliverables: CampaignDeliverable[];
+    niches: CampaignNiche[];
+    applications: Application[];
+    messages: Message[];
+    savedBy: SavedCampaign[];
+}
+//# sourceMappingURL=Campaign.d.ts.map

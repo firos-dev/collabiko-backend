@@ -1,0 +1,1 @@
+{"version":3,"file":"security.d.ts","sourceRoot":"","sources":["../../src/middleware/security.ts"],"names":[],"mappings":"AACA,OAAO,IAAI,MAAM,MAAM,CAAC;AAKxB;;;;GAIG;AAEH,eAAO,MAAM,gBAAgB,sFAuB2iJ,CAAC,2BAvBjiJ,CAAC;AAEzC,eAAO,MAAM,cAAc;cAqBiX,CAAC;;;aAAmH,CAAC,sBAZ/f,CAAC;AAEH,eAAO,MAAM,mBAAmB,sDAK9B,CAAC;AAEH,eAAO,MAAM,aAAa,8IAAQ,CAAC;AAEnC,sGAAsG"}

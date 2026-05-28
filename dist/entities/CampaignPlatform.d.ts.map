@@ -1,0 +1,1 @@
+{"version":3,"file":"CampaignPlatform.d.ts","sourceRoot":"","sources":["../../src/entities/CampaignPlatform.ts"],"names":[],"mappings":"AAQA,OAAO,EAAE,QAAQ,EAAE,MAAM,gBAAgB,CAAC;AAC1C,OAAO,EAAE,QAAQ,EAAE,MAAM,YAAY,CAAC;AAEtC,qBAEa,gBAAgB;IAE3B,EAAE,EAAE,MAAM,CAAC;IAGX,UAAU,EAAE,MAAM,CAAC;IAMnB,QAAQ,EAAE,QAAQ,CAAC;IAInB,QAAQ,EAAE,QAAQ,CAAC;CACpB"}
