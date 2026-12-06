@@ -505,14 +505,17 @@ class CreateApplicationDto {
     socialLinks;
 }
 __decorate([
+    (0, class_validator_1.IsOptional)(),
     (0, class_validator_1.IsString)(),
     __metadata("design:type", String)
 ], CreateApplicationDto.prototype, "coverLetter", void 0);
 __decorate([
+    (0, class_validator_1.IsOptional)(),
     (0, class_validator_1.IsString)(),
     __metadata("design:type", String)
 ], CreateApplicationDto.prototype, "proposedContent", void 0);
 __decorate([
+    (0, class_validator_1.IsOptional)(),
     (0, class_validator_1.IsString)(),
     __metadata("design:type", String)
 ], CreateApplicationDto.prototype, "deliverables", void 0);

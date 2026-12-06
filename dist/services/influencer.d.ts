@@ -22,6 +22,8 @@ export interface UpdateProfileInput {
     bio?: string | null;
     location?: string | null;
     website?: string | null;
+    avatarUrl?: string | null;
+    logoUrl?: string | null;
     coverImageUrl?: string | null;
     platforms?: Array<{
         platform: Platform;

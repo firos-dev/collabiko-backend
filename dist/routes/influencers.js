@@ -47,13 +47,15 @@ router.put('/me', auth_1.authenticate, (0, auth_1.requireRole)(enums_1.UserType.
                 return;
             }
             for (const p of body.platforms) {
-                if (!VALID_PLATFORMS.has(p.platform)) {
+                const normalized = (enums_1.PLATFORM_MAP[p.platform] ?? p.platform?.toLowerCase?.());
+                if (!VALID_PLATFORMS.has(normalized)) {
                     res.status(400).json({
                         success: false,
                         message: `Invalid platform: "${p.platform}". Must be one of: ${Array.from(VALID_PLATFORMS).join(', ')}`,
                     });
                     return;
                 }
+                p.platform = normalized;
                 if (p.engagementRate != null) {
                     const rate = p.engagementRate.replace(/%$/, '');
                     if (!ENGAGEMENT_RE.test(rate) || parseFloat(rate) > 999.99) {

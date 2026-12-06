@@ -5,7 +5,39 @@ const express_1 = require("express");
 const auth_1 = require("../middleware/auth");
 const notification_1 = require("../services/notification");
 const enums_1 = require("../types/enums");
+const notificationEvents_1 = require("../services/notificationEvents");
 const router = (0, express_1.Router)();
+/**
+ * Server-Sent Events (SSE) endpoint for real-time notifications.
+ * Replaces polling with event-driven server pushes.
+ */
+router.get('/stream', auth_1.authenticate, (req, res) => {
+    const user = req.user;
+    // Set SSE Headers
+    res.writeHead(200, {
+        'Content-Type': 'text/event-stream',
+        'Cache-Control': 'no-cache, no-transform',
+        'Connection': 'keep-alive',
+        'X-Accel-Buffering': 'no',
+    });
+    // Initial handshake comment
+    res.write(`: connected as user ${user.id}\n\n`);
+    // Event listener for real-time notifications sent to this user
+    const onNotification = (notification) => {
+        res.write(`data: ${JSON.stringify(notification)}\n\n`);
+    };
+    const eventKey = `notification:${user.id}`;
+    notificationEvents_1.notificationEvents.on(eventKey, onNotification);
+    // Keep-alive heartbeat every 20 seconds to prevent proxy / browser timeout
+    const heartbeat = setInterval(() => {
+        res.write(': heartbeat\n\n');
+    }, 20000);
+    req.on('close', () => {
+        clearInterval(heartbeat);
+        notificationEvents_1.notificationEvents.off(eventKey, onNotification);
+        res.end();
+    });
+});
 router.get('/', auth_1.authenticate, async (req, res) => {
     try {
         const user = req.user;

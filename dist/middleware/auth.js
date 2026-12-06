@@ -13,7 +13,11 @@ const userRepo = () => database_1.AppDataSource.getRepository(User_1.User);
 async function authenticate(req, res, next) {
     try {
         const authHeader = req.headers.authorization;
-        const token = authHeader?.startsWith('Bearer ') ? authHeader.slice(7) : null;
+        const token = authHeader?.startsWith('Bearer ')
+            ? authHeader.slice(7)
+            : typeof req.query.token === 'string'
+                ? req.query.token
+                : null;
         if (!token) {
             res.status(401).json({ success: false, message: 'Authorization token required' });
             return;

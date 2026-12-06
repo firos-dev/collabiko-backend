@@ -86,6 +86,8 @@ export interface UpdateProfileInput {
   bio?: string | null;
   location?: string | null;
   website?: string | null;
+  avatarUrl?: string | null;
+  logoUrl?: string | null;
   coverImageUrl?: string | null;
   platforms?: Array<{ platform: Platform; followers?: string; engagementRate?: string }>;
   niches?: Array<{ niche: string }>;
@@ -106,6 +108,11 @@ export async function updateMyProfile(userId: string, data: UpdateProfileInput):
     if ('coverImageUrl' in data) influencer.coverImageUrl = data.coverImageUrl ?? null;
 
     await qr.manager.save(Influencer, influencer);
+
+    const newAvatar = data.avatarUrl !== undefined ? data.avatarUrl : data.logoUrl;
+    if (newAvatar !== undefined) {
+      await qr.manager.update(User, { id: userId }, { avatarUrl: newAvatar ? String(newAvatar).trim() : null });
+    }
 
     if (data.platforms !== undefined) {
       // Deduplicate: last entry wins

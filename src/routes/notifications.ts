@@ -8,8 +8,47 @@ import {
   getUnreadCount,
 } from '../services/notification';
 import { NotificationType } from '../types/enums';
+import { notificationEvents } from '../services/notificationEvents';
 
 const router = Router();
+
+/**
+ * Server-Sent Events (SSE) endpoint for real-time notifications.
+ * Replaces polling with event-driven server pushes.
+ */
+router.get('/stream', authenticate, (req, res) => {
+  const user = req.user!;
+
+  // Set SSE Headers
+  res.writeHead(200, {
+    'Content-Type': 'text/event-stream',
+    'Cache-Control': 'no-cache, no-transform',
+    'Connection': 'keep-alive',
+    'X-Accel-Buffering': 'no',
+  });
+
+  // Initial handshake comment
+  res.write(`: connected as user ${user.id}\n\n`);
+
+  // Event listener for real-time notifications sent to this user
+  const onNotification = (notification: unknown) => {
+    res.write(`data: ${JSON.stringify(notification)}\n\n`);
+  };
+
+  const eventKey = `notification:${user.id}`;
+  notificationEvents.on(eventKey, onNotification);
+
+  // Keep-alive heartbeat every 20 seconds to prevent proxy / browser timeout
+  const heartbeat = setInterval(() => {
+    res.write(': heartbeat\n\n');
+  }, 20000);
+
+  req.on('close', () => {
+    clearInterval(heartbeat);
+    notificationEvents.off(eventKey, onNotification);
+    res.end();
+  });
+});
 
 router.get('/', authenticate, async (req, res) => {
   try {

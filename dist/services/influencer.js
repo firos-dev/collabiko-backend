@@ -85,6 +85,10 @@ async function updateMyProfile(userId, data) {
         if ('coverImageUrl' in data)
             influencer.coverImageUrl = data.coverImageUrl ?? null;
         await qr.manager.save(Influencer_1.Influencer, influencer);
+        const newAvatar = data.avatarUrl !== undefined ? data.avatarUrl : data.logoUrl;
+        if (newAvatar !== undefined) {
+            await qr.manager.update(User_1.User, { id: userId }, { avatarUrl: newAvatar ? String(newAvatar).trim() : null });
+        }
         if (data.platforms !== undefined) {
             // Deduplicate: last entry wins
             const seen = new Map();

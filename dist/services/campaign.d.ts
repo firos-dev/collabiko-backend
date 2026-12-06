@@ -32,9 +32,9 @@ export declare function listCampaignsForInfluencer(query: ListCampaignsQuery): P
 export declare function getCampaignById(id: string): Promise<Campaign | null>;
 export declare function getCampaignByIdInternal(id: string): Promise<Campaign | null>;
 export interface CreateApplicationDto {
-    coverLetter: string;
-    proposedContent: string;
-    deliverables: string;
+    coverLetter?: string;
+    proposedContent?: string;
+    deliverables?: string;
     timeline?: string;
     socialLinks?: string;
 }
@@ -91,8 +91,17 @@ export declare function listApplicationsForCampaign(campaignId: string, query: {
         influencer: {
             id: string;
             username: string;
+            name: string | null;
             avatarUrl: string | null;
+            bio: string | null;
+            location: string | null;
+            verified: boolean;
             totalFollowers: string | null;
+            avgEngagement: string | null;
+            rating: string | null;
+            reviewsCount: number;
+            collaborationsCount: number;
+            niches: string[];
             platforms: {
                 platform: Platform;
                 followers: string | null;

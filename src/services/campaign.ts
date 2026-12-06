@@ -8,8 +8,9 @@ import { Application } from '../entities/Application';
 import { Influencer } from '../entities/Influencer';
 import { SavedCampaign } from '../entities/SavedCampaign';
 import { Brand } from '../entities/Brand';
-import { CampaignStatus, ApplicationStatus, Platform, NotificationType } from '../types/enums';
+import { CampaignStatus, ApplicationStatus, Platform, PLATFORM_MAP, NotificationType } from '../types/enums';
 import { Notification } from '../entities/Notification';
+import { emitNotification } from './notificationEvents';
 
 const campaignRepo = () => AppDataSource.getRepository(Campaign);
 const brandRepo = () => AppDataSource.getRepository(Brand);
@@ -32,15 +33,6 @@ export interface CreateCampaignDto {
   deliverables: string[];
   location?: string;
 }
-
-const PLATFORM_MAP: Record<string, Platform> = {
-  Instagram: Platform.INSTAGRAM,
-  YouTube: Platform.YOUTUBE,
-  TikTok: Platform.TIKTOK,
-  Twitter: Platform.TWITTER,
-  Facebook: Platform.FACEBOOK,
-  LinkedIn: Platform.LINKEDIN,
-};
 
 export async function createCampaign(brandId: string, dto: CreateCampaignDto): Promise<Campaign> {
   const brand = await brandRepo().findOne({ where: { id: brandId } });
@@ -114,6 +106,7 @@ export async function listCampaignsForInfluencer(query: ListCampaignsQuery) {
     .leftJoinAndSelect('c.brand', 'brand')
     .leftJoinAndSelect('brand.user', 'user')
     .leftJoinAndSelect('c.platforms', 'platforms')
+    .leftJoinAndSelect('c.deliverables', 'deliverables')
     .where('c.status IN (:...statuses)', {
       statuses: [CampaignStatus.OPEN, CampaignStatus.FEATURED, CampaignStatus.CLOSING_SOON],
     });
@@ -126,7 +119,13 @@ export async function listCampaignsForInfluencer(query: ListCampaignsQuery) {
     qb.andWhere('c.category = :cat', { cat: query.category });
   }
   if (query.platform?.trim()) {
-    qb.andWhere('platforms.platform = :platform', { platform: query.platform });
+    const rawPlatform = query.platform.trim();
+    const mapped = PLATFORM_MAP[rawPlatform] ?? (rawPlatform.toLowerCase() as Platform);
+    if (mapped === Platform.X || mapped === Platform.TWITTER) {
+      qb.andWhere('platforms.platform IN (:...platList)', { platList: [Platform.X, Platform.TWITTER] });
+    } else {
+      qb.andWhere('platforms.platform = :platform', { platform: mapped });
+    }
   }
 
   const limit = Math.min(query.limit ?? 50, 100);
@@ -154,9 +153,9 @@ export async function getCampaignByIdInternal(id: string) {
 }
 
 export interface CreateApplicationDto {
-  coverLetter: string;
-  proposedContent: string;
-  deliverables: string;
+  coverLetter?: string;
+  proposedContent?: string;
+  deliverables?: string;
   timeline?: string;
   socialLinks?: string;
 }
@@ -202,8 +201,9 @@ export async function createApplication(
     await qr.manager.increment(Campaign, { id: campaignId }, 'applicantsCount', 1);
 
     // Notify the brand
+    let brandNotification: Notification | null = null;
     if (campaign.brand?.userId) {
-      await qr.manager.save(
+      brandNotification = await qr.manager.save(
         Notification,
         qr.manager.create(Notification, {
           userId: campaign.brand.userId,
@@ -218,6 +218,9 @@ export async function createApplication(
     }
 
     await qr.commitTransaction();
+    if (brandNotification) {
+      emitNotification(brandNotification);
+    }
     return app;
   } catch (err) {
     await qr.rollbackTransaction();
@@ -284,7 +287,8 @@ export async function expireApplicationsForCampaign(
         readAt: null,
       })
     );
-  await qr.manager.save(Notification, notifications);
+  const savedNotifs = await qr.manager.save(Notification, notifications);
+  savedNotifs.forEach(emitNotification);
 }
 
 export async function listMyCampaigns(
@@ -295,7 +299,9 @@ export async function listMyCampaigns(
   const offset = query.offset ?? 0;
   const [items, total] = await campaignRepo()
     .createQueryBuilder('c')
+    .leftJoinAndSelect('c.brand', 'brand')
     .leftJoinAndSelect('c.platforms', 'platforms')
+    .leftJoinAndSelect('c.deliverables', 'deliverables')
     .where('c.brandId = :brandId', { brandId })
     .andWhere('c.status != :deleted', { deleted: CampaignStatus.DELETED })
     .orderBy('c.createdAt', 'DESC')
@@ -443,6 +449,7 @@ export async function listApplicationsForCampaign(
     .leftJoinAndSelect('app.influencer', 'influencer')
     .leftJoinAndSelect('influencer.user', 'user')
     .leftJoinAndSelect('influencer.platforms', 'platforms')
+    .leftJoinAndSelect('influencer.niches', 'niches')
     .where('app.campaignId = :campaignId', { campaignId })
     .orderBy('app.createdAt', 'DESC')
     .take(limit)
@@ -462,9 +469,18 @@ export async function listApplicationsForCampaign(
     influencer: {
       id: app.influencer.id,
       username: app.influencer.username,
+      name: app.influencer.user?.fullname ?? null,
       avatarUrl: app.influencer.user?.avatarUrl ?? null,
+      bio: app.influencer.bio ?? null,
+      location: app.influencer.location ?? null,
+      verified: app.influencer.verified ?? false,
       totalFollowers: app.influencer.totalFollowers,
-      platforms: app.influencer.platforms.map((p) => ({
+      avgEngagement: app.influencer.avgEngagement ?? null,
+      rating: app.influencer.rating ?? null,
+      reviewsCount: app.influencer.reviewsCount ?? 0,
+      collaborationsCount: app.influencer.collaborationsCount ?? 0,
+      niches: (app.influencer.niches || []).map((n) => n.niche),
+      platforms: (app.influencer.platforms || []).map((p) => ({
         platform: p.platform,
         followers: p.followers,
       })),
@@ -495,17 +511,18 @@ export async function updateApplicationStatus(
     app.status = newStatus;
     await qr.manager.save(Application, app);
 
+    let influencerNotification: Notification | null = null;
     if (app.influencer) {
       const isAccepted = newStatus === ApplicationStatus.ACCEPTED;
-      await qr.manager.save(
+      influencerNotification = await qr.manager.save(
         Notification,
         qr.manager.create(Notification, {
           userId: app.influencer.userId,
           type: NotificationType.APPLICATION,
           title: isAccepted ? 'Application Accepted' : 'Application Update',
           message: isAccepted
-            ? `Congratulations! Your application for ${app.campaign.title} has been accepted.`
-            : `Your application for ${app.campaign.title} was not selected.`,
+            ? `Congratulations! Your application for "${app.campaign?.title || 'the campaign'}" has been accepted.`
+            : `Your application for "${app.campaign?.title || 'the campaign'}" was not selected.`,
           relatedEntityType: 'application',
           relatedEntityId: app.id,
           readAt: null,
@@ -514,6 +531,9 @@ export async function updateApplicationStatus(
     }
 
     await qr.commitTransaction();
+    if (influencerNotification) {
+      emitNotification(influencerNotification);
+    }
 
     // Return a shaped response instead of the raw entity
     return {
@@ -561,6 +581,9 @@ export async function listMyApplications(
       id: app.campaign.id,
       title: app.campaign.title,
       status: app.campaign.status,
+      description: app.campaign.description,
+      budget: app.campaign.budget,
+      category: app.campaign.category,
       brand: {
         brandName: app.campaign.brand.brandName,
         logoUrl: app.campaign.brand.logoUrl,

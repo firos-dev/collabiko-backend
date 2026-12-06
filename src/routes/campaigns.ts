@@ -396,14 +396,17 @@ router.patch('/:id/applications/:appId', authenticate, validateBody(UpdateApplic
 
 /** Apply to campaign (influencer) */
 class CreateApplicationDto {
+  @IsOptional()
   @IsString()
-  coverLetter!: string;
+  coverLetter?: string;
 
+  @IsOptional()
   @IsString()
-  proposedContent!: string;
+  proposedContent?: string;
 
+  @IsOptional()
   @IsString()
-  deliverables!: string;
+  deliverables?: string;
 
   @IsOptional()
   @IsString()

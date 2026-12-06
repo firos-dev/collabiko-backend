@@ -10,11 +10,15 @@ export declare enum UserType {
 export declare enum Platform {
     INSTAGRAM = "instagram",
     YOUTUBE = "youtube",
-    TWITTER = "twitter",
+    WHATSAPP = "whatsapp",
     FACEBOOK = "facebook",
     TIKTOK = "tiktok",
-    LINKEDIN = "linkedin"
+    LINKEDIN = "linkedin",
+    X = "x.com",
+    TWITTER = "twitter",
+    THREADS = "threads"
 }
+export declare const PLATFORM_MAP: Record<string, Platform>;
 export declare enum CampaignStatus {
     DRAFT = "draft",
     OPEN = "open",

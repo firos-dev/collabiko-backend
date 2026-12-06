@@ -1,7 +1,7 @@
 import { Router } from 'express';
 import { authenticate, requireRole } from '../middleware/auth';
 import { listInfluencers, getInfluencerById, getInfluencerByUserId, updateMyProfile } from '../services/influencer';
-import { Platform, UserType } from '../types/enums';
+import { Platform, PLATFORM_MAP, UserType } from '../types/enums';
 
 const router = Router();
 
@@ -43,6 +43,8 @@ router.put('/me', authenticate, requireRole(UserType.INFLUENCER), async (req, re
       bio?: string | null;
       location?: string | null;
       website?: string | null;
+      avatarUrl?: string | null;
+      logoUrl?: string | null;
       coverImageUrl?: string | null;
       platforms?: Array<{ platform: string; followers?: string; engagementRate?: string }>;
       niches?: Array<{ niche: string }>;
@@ -55,13 +57,15 @@ router.put('/me', authenticate, requireRole(UserType.INFLUENCER), async (req, re
         return;
       }
       for (const p of body.platforms) {
-        if (!VALID_PLATFORMS.has(p.platform)) {
+        const normalized = (PLATFORM_MAP[p.platform] ?? p.platform?.toLowerCase?.()) as Platform;
+        if (!VALID_PLATFORMS.has(normalized)) {
           res.status(400).json({
             success: false,
             message: `Invalid platform: "${p.platform}". Must be one of: ${Array.from(VALID_PLATFORMS).join(', ')}`,
           });
           return;
         }
+        p.platform = normalized;
         if (p.engagementRate != null) {
           const rate = p.engagementRate.replace(/%$/, '');
           if (!ENGAGEMENT_RE.test(rate) || parseFloat(rate) > 999.99) {

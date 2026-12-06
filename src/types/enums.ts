@@ -12,11 +12,40 @@ export enum UserType {
 export enum Platform {
   INSTAGRAM = 'instagram',
   YOUTUBE = 'youtube',
-  TWITTER = 'twitter',
+  WHATSAPP = 'whatsapp',
   FACEBOOK = 'facebook',
   TIKTOK = 'tiktok',
   LINKEDIN = 'linkedin',
+  X = 'x.com',
+  TWITTER = 'twitter',
+  THREADS = 'threads',
 }
+
+export const PLATFORM_MAP: Record<string, Platform> = {
+  instagram: Platform.INSTAGRAM,
+  Instagram: Platform.INSTAGRAM,
+  youtube: Platform.YOUTUBE,
+  YouTube: Platform.YOUTUBE,
+  Youtube: Platform.YOUTUBE,
+  whatsapp: Platform.WHATSAPP,
+  WhatsApp: Platform.WHATSAPP,
+  Whatsapp: Platform.WHATSAPP,
+  facebook: Platform.FACEBOOK,
+  Facebook: Platform.FACEBOOK,
+  tiktok: Platform.TIKTOK,
+  TikTok: Platform.TIKTOK,
+  Tiktok: Platform.TIKTOK,
+  linkedin: Platform.LINKEDIN,
+  LinkedIn: Platform.LINKEDIN,
+  'x.com': Platform.X,
+  'X.com': Platform.X,
+  x: Platform.X,
+  X: Platform.X,
+  twitter: Platform.TWITTER,
+  Twitter: Platform.TWITTER,
+  threads: Platform.THREADS,
+  Threads: Platform.THREADS,
+};
 
 export enum CampaignStatus {
   DRAFT = 'draft',
